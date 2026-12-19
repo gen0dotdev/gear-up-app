@@ -1,11 +1,15 @@
 node_modules/
 dist/
 .astro/
-# ข้อมูล D1 และ R2 ในเครื่อง (wrangler / astro dev สร้างให้)
-.wrangler/
+# ข้อมูล D1 และ R2 ในเครื่อง, Type ของ Binding และผล Build (astro dev / cf สร้างให้)
+.cloudflare/
 # ค่าลับ: มีแต่ .dev.vars.example ที่ขึ้น GitHub
 .dev.vars
 .env
 .DS_Store
 # ไฟล์บัญชีที่ส่งออกจาก D1 (มีรหัสผ่านที่ Hash แล้ว)
 staff.sql
+# ค่าลับตอน Deploy (npx cf deploy --secrets-file .secrets)
+.secrets
+# โฟลเดอร์เก่าของ Wrangler (ก่อนย้ายมาใช้ cf)
+.wrangler/

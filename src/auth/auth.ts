@@ -7,7 +7,7 @@ import { admin as adminPlugin } from "better-auth/plugins"
 import { ac, roles } from "./permissions.ts"
 
 export type AuthOptions = {
-  secret: string // ใช้เซ็น Cookie ของ Session: อยู่ใน .dev.vars / wrangler secret เท่านั้น
+  secret: string // ใช้เซ็น Cookie ของ Session: อยู่ใน .dev.vars / ค่าลับบน Cloudflare เท่านั้น
   baseURL: string // URL ของแอป เช่น http://localhost:4400
 }
 

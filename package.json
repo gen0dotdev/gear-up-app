@@ -10,22 +10,23 @@
     "dev": "astro dev --port 4400",
     "build": "astro build",
     "preview": "astro preview --port 4401",
-    "typecheck": "wrangler types --strict-vars=false && astro check",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "typecheck": "cf workers types && astro check",
+    "db:migrate:local": "node scripts/d1.ts migrate --local",
     "auth:migration": "node scripts/auth-migration.ts",
-    "staff:local": "node scripts/create-staff.ts",
+    "staff:local": "node scripts/d1.ts staff --local",
     "setup:local": "npm run db:migrate:local && npm run db:seed:local && npm run staff:local",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:seed:local": "wrangler d1 execute DB --local --file seed/0001_sample.sql"
+    "db:seed:local": "node scripts/d1.ts seed --local",
+    "deploy": "cf deploy"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.8",
+    "@astrojs/cloudflare": "15.0",
     "@astrojs/react": "^7.1.9",
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/vite": "4.3",
     "@tanstack/react-query": "^5.107.1",
-    "astro": "7.4",
+    "astro": "7.5",
     "better-auth": "1.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
@@ -38,15 +39,16 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@cloudflare/vitest-plugin": "^1.8.2",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "cf": "1.2",
     "drizzle-kit": "^0.31.11",
     "shadcn": "^4.23.0",
     "typescript": "~6.0",
-    "vitest": "^5.1.0",
-    "wrangler": "^4.162.0"
+    "vitest": "^5.1.0"
   },
   "license": "MIT"
 }

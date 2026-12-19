@@ -8,7 +8,7 @@
 > **ทุกไบต์** ส่วน `src/db/` เขียนใหม่จาก Postgres เป็น D1 ชั้นเดียว
 > ดู [docs/postgres-vs-d1.md](docs/postgres-vs-d1.md) และ [docs/stage-2.md](docs/stage-2.md)
 
-Astro 7 · Cloudflare adapter 14 · React 19 · TanStack Query 5 · shadcn/ui · Tailwind CSS 4 · Better Auth 1.7 · Zod 4 · TypeScript strict
+Astro 7.5 · Cloudflare adapter 15 (`cf` CLI) · React 19 · TanStack Query 5 · shadcn/ui · Tailwind CSS 4 · Better Auth 1.7 · Zod 4 · TypeScript strict
 
 ## รันในเครื่อง (ไม่ต้องมีบัญชี Cloudflare)
 
@@ -23,7 +23,7 @@ npm run dev                      # เปิด http://localhost:4400
 ```
 
 `npm run dev` รันแอปใน **workerd** (ตัวเดียวกับบน Cloudflare) ผ่าน Cloudflare Vite Plugin
-D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.wrangler/state` Astro 7 รัน dev แบบเบื้องหลัง: หยุดด้วย `npx astro dev stop`
+D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.cloudflare/state` Astro 7 รัน dev แบบเบื้องหลัง: หยุดด้วย `npx astro dev stop`
 
 ### บัญชีสำหรับลองในเครื่อง
 
@@ -37,7 +37,7 @@ D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.wran
 
 ### ลองตามข้อมูลตัวอย่าง
 
-`.dev.vars` ตั้ง `NOW=2026-11-16T18:00:00+07:00` แอปจึงคิดว่าตอนนี้เป็นเย็นวันจันทร์ 16 พ.ย. 2026 และหน้าร้านแสดงรอบของวันอังคาร 17 พ.ย.
+ตอน `npm run dev` ไฟล์ `cloudflare.config.ts` ตั้ง `NOW` เป็น `2026-11-16T18:00:00+07:00` แอปจึงคิดว่าตอนนี้เป็นเย็นวันจันทร์ 16 พ.ย. 2026 และหน้าร้านแสดงรอบของวันอังคาร 17 พ.ย. (ตอน Build และบน Cloudflare ใช้เวลาจริง)
 
 - หน้าแรก: 09:00 เหลือช่องสุดท้าย · 11:00 เต็มแล้ว · 13:00 เหลือ 3 ช่อง · 15:00 เหลือ 2 ช่อง
 - จองรอบ 11:00 → "รอบนี้เต็มแล้ว" (409) · จองทะเบียน `1กข-1234` รอบ 09:00 → "รถคันนี้จองรอบนี้ไว้แล้ว" (409)
@@ -48,15 +48,16 @@ D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.wran
 | คำสั่ง | ทำอะไร |
 | --- | --- |
 | `npm run dev` | รันในเครื่องที่พอร์ต 4400 |
-| `npm run build` | สร้างไฟล์สำหรับ Deploy ใน `dist/` |
-| `npm run preview` | รันไฟล์ที่ Build แล้วใน workerd (พอร์ต 4401) |
-| `npm run typecheck` | `wrangler types` (Type ของ Binding) แล้ว `astro check` (TypeScript strict ทั้ง `.ts`, `.tsx`, `.astro`) |
+| `npm run build` | สร้างไฟล์สำหรับ Deploy ใน `.cloudflare/output/` |
+| `npm run preview` | รันไฟล์ที่ Build แล้วใน workerd (พอร์ต 4401) ใช้เวลาจริง ไม่ใช่วันของข้อมูลตัวอย่าง |
+| `npm run typecheck` | `cf workers types` (Type ของ Binding จาก `cloudflare.config.ts`) แล้ว `astro check` (TypeScript strict ทั้ง `.ts`, `.tsx`, `.astro`) |
 | `npm test` | Test ใน workerd กับ D1 ในหน่วยความจำ (`tests/`: booking-writes, services, mechanics, rules) |
 | `npm run db:generate` | แก้ `src/db/schema.ts` แล้วสร้าง Migration ใหม่ใน `migrations/` (drizzle-kit) |
 | `npm run db:migrate:local` | รัน Migration ใน `migrations/` บน D1 ในเครื่อง (ตาราง Login + ตารางร้าน) |
 | `npm run db:seed:local` | ใส่ข้อมูลตัวอย่าง 16-17 พ.ย. ใหม่ (ลบการจองที่ลองไว้ทิ้ง รันซ้ำได้) |
 | `npm run staff:local` | สร้างบัญชีคุณภูมิและคุณขวัญใน D1 ในเครื่อง |
 | `npm run setup:local` | สามคำสั่งบนรวมกัน |
+| `npm run deploy` | `cf deploy`: Build แล้วขึ้น Cloudflare (ดูหัวข้อด้านล่าง) |
 | `npm run auth:migration` | สร้าง `migrations/0000_auth.sql` ใหม่จากค่าตั้งของ Better Auth (ใช้เมื่อเปลี่ยน Plugin) |
 
 ## แผนที่ของโค้ด: ชั้นไหนอยู่โฟลเดอร์ไหน
@@ -76,7 +77,7 @@ D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.wran
 | Tests | `tests/` | Test ของ gear-up-api ที่ใช้ฐานข้อมูล รันใน workerd กับ D1 | book-action |
 | Files | `src/files/` | ตรวจและเก็บรูปใน R2 | r2-upload |
 | Wiring | `src/server/` | หยิบ `env` ของ Cloudflare มาประกอบ: `getDb()`, `getAuth()`, `now()` และรายชื่อ services ที่แอปใช้ (`contract.ts`) | the-map |
-| ตั้งค่า | `astro.config.mjs`, `wrangler.jsonc`, `.dev.vars.example`, `tsconfig.json` | Astro + Cloudflare + React + Tailwind, Binding `DB` และ `BUCKET` | new-project, deploy |
+| ตั้งค่า | `astro.config.mjs`, `cloudflare.config.ts`, `.dev.vars.example`, `tsconfig.json`, `scripts/d1.ts` | Astro + Cloudflare + React + Tailwind, Binding `DB` และ `BUCKET` | new-project, deploy |
 
 กติกาที่ทำให้ชั้นแยกกันได้จริง:
 
@@ -88,45 +89,33 @@ D1 และ R2 จำลองอยู่ในโฟลเดอร์ `.wran
 
 ## ขึ้น Cloudflare (ยังไม่ได้ทำ)
 
-คำสั่งของฐานข้อมูลบน Cloudflare (บทเรียน deploy ยังไม่ได้รันใน Repo นี้):
+ใช้ `cf` CLI (อยู่ใน devDependencies แล้ว) คำสั่งเหมือนกันทั้ง Mac และ Windows:
 
 ```bash
-npx wrangler d1 create gear-up                                     # ได้ database_id ไปใส่ใน wrangler.jsonc
-npx wrangler d1 migrations apply DB --remote                       # สร้างตาราง
-npx wrangler d1 execute DB --remote --file seed/0001_sample.sql    # ข้อมูลตัวอย่าง (ถ้าต้องการ)
-npx wrangler r2 bucket create gear-up-photos
-npx wrangler secret put BETTER_AUTH_SECRET
+npx cf auth login                               # ล็อกอินบัญชี Cloudflare (เปิดเบราว์เซอร์)
+npx cf d1 create --name gear-up                 # ได้ id ของ D1 ไปแทน 00000000-... ใน cloudflare.config.ts
+npx cf r2 buckets create --name gear-up-photos
+node scripts/d1.ts migrate --remote             # สร้างตาราง
+node scripts/d1.ts seed --remote                # ข้อมูลตัวอย่าง (ถ้าต้องการ)
+node scripts/d1.ts staff --remote               # บัญชีคุณภูมิและคุณขวัญ: ถามรหัสใหม่ของแต่ละคน
+npx cf deploy --secrets-file .secrets           # .secrets มีบรรทัด BETTER_AUTH_SECRET=<ค่าใหม่จาก openssl rand -base64 32>
 ```
 
+`.secrets` อยู่ใน `.gitignore` ลบทิ้งได้หลัง Deploy ครั้งแรก เปลี่ยนค่าลับภายหลังด้วย
+`npx cf workers secrets update BETTER_AUTH_SECRET --worker gear-up-app`
+และตั้ง `BETTER_AUTH_URL` ใน `cloudflare.config.ts` เป็น URL ของแอปบน Cloudflare
 
 ต้องใช้ **Workers Paid (5 USD/เดือน)**: การตรวจรหัสผ่านของ Better Auth ใช้ CPU ราว 30 ms ต่อครั้ง (วัดในเครื่อง)
 เกิน 10 ms ของแผนฟรี (รายละเอียดใน [docs/auth.md](docs/auth.md)) D1 และ R2 ใช้แผนฟรีได้
-ขั้นตอน Deploy (สร้าง D1 / R2 จริง, `wrangler secret put`, `wrangler deploy`) อยู่ในบทเรียน deploy
 
 ### บัญชีพนักงานบน Cloudflare
 
-`npm run staff:local` สร้างบัญชีใน D1 บนเครื่องเท่านั้น และรหัส `gearup-phum-dev` / `gearup-kwan-dev` อยู่บน GitHub ใครก็เห็น
-ห้ามส่งบัญชีที่ยังใช้รหัสนี้ขึ้นไป ให้เปลี่ยนรหัสบนเครื่องก่อน แล้วค่อยส่งเฉพาะตารางบัญชีขึ้น D1 บน Cloudflare
+รหัส `gearup-phum-dev` / `gearup-kwan-dev` อยู่บน GitHub ใครก็เห็น `node scripts/d1.ts staff --remote` จึงไม่ใช้รหัสชุดนี้
+มันถามรหัสใหม่ของคุณภูมิและคุณขวัญ (อย่างน้อย 12 ตัว) แล้วสร้างสองบัญชีใน D1 บน Cloudflare จดรหัสไว้ในที่ปลอดภัย
+รันซ้ำได้: บัญชีที่มีอยู่แล้วจะถูกข้าม
 
-1. `npm run dev` แล้วล็อกอินเป็นคุณภูมิที่ `http://localhost:4400/login`
-2. เปิด Console ของ DevTools (`Cmd + Option + J` บน Mac หรือ `Ctrl + Shift + J` บน Windows) แล้ววางบรรทัดนี้
-   โดยเปลี่ยน `รหัสใหม่ของคุณภูมิ` เป็นรหัสยาวที่จดไว้ในที่ปลอดภัย
-
-   ```js
-   await fetch("/api/auth/change-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword: "gearup-phum-dev", newPassword: "รหัสใหม่ของคุณภูมิ", revokeOtherSessions: true }) }).then((r) => r.status)
-   ```
-
-3. ได้ `200` แล้วออกจากระบบ ล็อกอินเป็นคุณขวัญ ทำซ้ำด้วย `gearup-kwan-dev`
-4. ส่งออกตารางบัญชีจาก D1 บนเครื่อง แล้วส่งเข้า D1 บน Cloudflare
-
-   ```bash
-   npx wrangler d1 export DB --local --table user --table account --no-schema --output staff.sql
-   npx wrangler d1 execute DB --remote --file staff.sql
-   ```
-
-5. ลบ `staff.sql` ทันที (ไฟล์นี้มีรหัสผ่านที่ Hash แล้ว): Mac `rm staff.sql` · Windows `del staff.sql`
-
-ขั้นตอนนี้ทดสอบกับ D1 บนเครื่องแล้ว ส่วนคำสั่ง `--remote` ยังไม่ได้รันกับบัญชี Cloudflare จริง
+`npm run build`, `npx cf deploy --dry-run` และการสร้างบัญชีด้วยรหัสใหม่ ทดสอบกับ D1 บนเครื่องแล้ว
+ส่วนคำสั่งที่ทำกับบัญชี Cloudflare (`--remote`, `cf deploy`) ยังไม่ได้รันกับบัญชีจริง
 
 ## เอกสาร
 

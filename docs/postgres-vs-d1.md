@@ -18,8 +18,8 @@
 | หนึ่งเบอร์ = ลูกค้าหนึ่งคน | Unique `customers_phone_unique` + `.onConflictDoNothing({ target: customers.phone })` | Unique Index ชื่อเดียวกัน + `INSERT ... SELECT ... WHERE true ON CONFLICT (phone) DO NOTHING` | `INSERT ... SELECT` ของ SQLite ต้องมี `WHERE` ก่อน `ON CONFLICT` ไม่อย่างนั้น SQLite อ่าน `ON` เป็นส่วนของ JOIN |
 | ไม่เกิน 4 คัน | Transaction + `SELECT ... FOR UPDATE` (คำขอที่สองรอ) | `INSERT ... SELECT ... WHERE (นับ) < bays` คำสั่งเดียว | D1 ไม่มี Transaction แบบเปิดค้างข้าม `await` และไม่มีการล็อกแถว |
 | หลายคำสั่งพร้อมกัน | `db.transaction(async (tx) => ...)` | `db.batch([...])` ส่งเป็นชุด ทำทั้งชุดหรือไม่ทำเลย | Batch ส่งคำสั่งที่รู้ล่วงหน้า อ่านผลระหว่างทางไม่ได้ |
-| Migration | `drizzle-kit migrate` | `drizzle-kit generate` แล้ว `wrangler d1 migrations apply` | Wrangler รู้จัก D1 ทั้งในเครื่องและบน Cloudflare |
-| ฐานข้อมูลในเครื่อง | PGlite (Postgres ใน Node) | Wrangler / Miniflare (`.wrangler/state`) | ทั้งคู่ไม่ต้องมีบัญชีและไม่ต้องต่อเน็ต |
+| Migration | `drizzle-kit migrate` | `drizzle-kit generate` แล้ว `cf d1 migrations apply` (ผ่าน `scripts/d1.ts`) | `cf` รู้จัก D1 ทั้งในเครื่องและบน Cloudflare |
+| ฐานข้อมูลในเครื่อง | PGlite (Postgres ใน Node) | Miniflare ผ่าน Cloudflare Vite Plugin (`.cloudflare/state`) | ทั้งคู่ไม่ต้องมีบัญชีและไม่ต้องต่อเน็ต |
 | Test | Vitest + PGlite ในหน่วยความจำ | Vitest + `@cloudflare/vitest-plugin` (รันใน workerd) | Test รันใน Runtime เดียวกับของจริง |
 
 ## ที่ไม่ต่าง (และนี่คือประเด็นของบทเรียน)

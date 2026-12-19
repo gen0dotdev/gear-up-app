@@ -1,5 +1,6 @@
 // Type ของ Astro.locals (และ context.locals ใน Action): middleware.ts ใส่ค่าให้ทุกคำขอ
-// Type ของ env (DB, BUCKET, ค่าลับ) มาจาก worker-configuration.d.ts ที่ npm run typecheck สร้างด้วย wrangler types
+// Type ของ env (DB, BUCKET, ค่าลับ) สร้างจาก cloudflare.config.ts อัตโนมัติตอน dev และ build
+// (ไฟล์ .cloudflare/types/index.d.ts) หรือสั่งเองด้วย npx cf workers types
 type AuthSession = import("./auth/auth.ts").AuthSession
 
 declare namespace App {
@@ -8,3 +9,4 @@ declare namespace App {
     session: AuthSession["session"] | null
   }
 }
+

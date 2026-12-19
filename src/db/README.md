@@ -41,10 +41,10 @@ RETURNING id
 | คำสั่ง | ทำอะไร |
 | --- | --- |
 | `npm run db:generate` | แก้ `schema.ts` แล้วสร้างไฟล์ SQL ใหม่ใน `migrations/` (drizzle-kit) |
-| `npm run db:migrate:local` | รัน `migrations/` กับ D1 ในเครื่อง (Wrangler) |
+| `npm run db:migrate:local` | รัน `migrations/` กับ D1 ในเครื่อง (`cf` ผ่าน `scripts/d1.ts`) |
 | `npm run db:seed:local` | ใส่ข้อมูลตัวอย่าง `seed/0001_sample.sql` (ลบข้อมูลร้านเดิมก่อน รันซ้ำได้) |
-| `npx wrangler d1 migrations apply DB --remote` | รัน Migration กับ D1 บน Cloudflare (ตอน Deploy ยังไม่ได้รัน) |
-| `npx wrangler d1 execute DB --remote --file seed/0001_sample.sql` | ใส่ข้อมูลตัวอย่างบน Cloudflare (ถ้าต้องการ ยังไม่ได้รัน) |
+| `node scripts/d1.ts migrate --remote` | รัน Migration กับ D1 บน Cloudflare (ตอน Deploy ยังไม่ได้รัน) |
+| `node scripts/d1.ts seed --remote` | ใส่ข้อมูลตัวอย่างบน Cloudflare (ถ้าต้องการ ยังไม่ได้รัน) |
 
 - `migrations/0000_auth.sql` ตารางของ Better Auth (`npm run auth:migration`, ลงทะเบียนเป็น Custom Migration ของ drizzle-kit)
 - `migrations/0001_shop.sql` ตารางของร้าน (`drizzle-kit generate` จาก `schema.ts`)

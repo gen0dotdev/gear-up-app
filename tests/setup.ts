@@ -1,4 +1,4 @@
-// ก่อนทุกไฟล์ Test: สร้างตาราง (migrations/ ชุดเดียวกับที่ Wrangler รัน)
+// ก่อนทุกไฟล์ Test: สร้างตาราง (migrations/ ชุดเดียวกับที่ npm run db:migrate:local รัน)
 // ก่อนทุก Test: ใส่ข้อมูลตัวอย่างใหม่ (seed/0001_sample.sql ลบข้อมูลร้านเก่าก่อนเสมอ)
 // Test หนึ่งจองหรือยกเลิกไป จึงไม่กระทบ Test ถัดไป
 import { applyD1Migrations } from "cloudflare:test"
