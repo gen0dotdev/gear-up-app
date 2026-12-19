@@ -20,6 +20,9 @@ export default defineConfig({
   session: false,
   // ปิดแถบเครื่องมือของ Astro ตอน dev: บังปุ่มบนจอมือถือ และผู้เรียนยังไม่ต้องใช้
   devToolbar: { enabled: false },
+  // Action รับ Body ได้ 1 MB เป็นค่าเริ่มต้น รูปบริการรับถึง 2 MB (src/files/photos.ts)
+  // ตั้ง 3 MB ให้รูปขนาดนั้นมาถึง checkPhoto ได้ แล้วให้ checkPhoto เป็นคนบอกว่าใหญ่เกิน
+  security: { actionBodySizeLimit: 3 * 1024 * 1024 },
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

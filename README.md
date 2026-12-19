@@ -103,7 +103,9 @@ npx cf deploy --secrets-file .secrets           # .secrets มีบรรทั
 
 `.secrets` อยู่ใน `.gitignore` ลบทิ้งได้หลัง Deploy ครั้งแรก เปลี่ยนค่าลับภายหลังด้วย
 `npx cf workers secrets update BETTER_AUTH_SECRET --worker gear-up-app`
-และตั้ง `BETTER_AUTH_URL` ใน `cloudflare.config.ts` เป็น URL ของแอปบน Cloudflare
+และตั้ง `BETTER_AUTH_URL` ใน `cloudflare.config.ts` เฉพาะตอน Deploy เช่น
+`bindings.text(ctx.mode === "production" ? "https://gear-up-app.<ชื่อบัญชี>.workers.dev" : "")`
+ตอน `astro dev` จะได้ยังใช้ `localhost` เหมือนเดิม
 
 ต้องใช้ **Workers Paid (5 USD/เดือน)**: การตรวจรหัสผ่านของ Better Auth ใช้ CPU ราว 30 ms ต่อครั้ง (วัดในเครื่อง)
 เกิน 10 ms ของแผนฟรี (รายละเอียดใน [docs/auth.md](docs/auth.md)) D1 และ R2 ใช้แผนฟรีได้
